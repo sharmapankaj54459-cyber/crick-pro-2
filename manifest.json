@@ -1,0 +1,9 @@
+{
+  "name": "CricPro 2K Broadcast & Tournament Suite",
+  "short_name": "CricPro 2K",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#07110d",
+  "theme_color": "#10b981",
+  "orientation": "portrait"
+}

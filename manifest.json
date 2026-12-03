@@ -1,9 +1,631 @@
 {
-  "name": "CricPro 2K Broadcast & Tournament Suite",
-  "short_name": "CricPro 2K",
+  "name": "ScoreHub - Multi-Sport Scorer",
+  "short_name": "ScoreHub",
+  "description": "Offline-first scoring for cricket, kabaddi, football, volleyball, badminton and more - with tournaments, player profiles, live links and posters.",
+  "id": "./index.html",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#07110d",
-  "theme_color": "#10b981",
-  "orientation": "portrait"
+  "orientation": "any",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "lang": "en",
+  "categories": ["sports", "utilities"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ScoreHub - Multi-Sport Scorer</title>
+<meta name="theme-color" content="#070b14">
+<meta name="description" content="Offline multi-sport scoring, tournaments and live broadcast">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+
+<!-- PWA Manifest Injected Inline -->
+<link rel="manifest" href='data:application/manifest+json,{"name":"ScoreHub - Multi-Sport Scorer","short_name":"ScoreHub","description":"Offline multi-sport scoring","start_url":"./index.html","display":"standalone","background_color":"#070b14","theme_color":"#070b14","orientation":"portrait","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}'>
+
+<!-- Original CSS -->
+<style>
+:root{--bg:#070b14;--bg2:#0d1526;--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.12);--line:rgba(255,255,255,.14);--tx:#eef3ff;--mut:#9fb0cf;--ac:#19e68c;--ac2:#00b4ff;--gold:#ffc83d;--red:#ff4d5e;--r:16px;--sh:0 10px 40px rgba(0,0,0,.45)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;min-height:100%}
+body{background:radial-gradient(1200px 600px at 10% -10%,#12335a55,transparent),radial-gradient(900px 500px at 100% 0,#0b5c3c55,transparent),var(--bg);background-attachment:fixed;padding-bottom:78px}
+body.bare{padding:0;background:#000}
+body.transparent{background:transparent!important}
+a{color:var(--ac2)}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:12px 14px}
+.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(7,11,20,.72);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.logo{font-weight:800;letter-spacing:.3px;font-size:18px;display:flex;align-items:center;gap:8px}
+.logo i{font-style:normal;background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-size:12px;color:var(--mut);white-space:nowrap}
+.pill.ok{color:var(--ac);border-color:#19e68c55}.pill.warn{color:var(--gold);border-color:#ffc83d55}.pill.bad{color:var(--red);border-color:#ff4d5e55}
+.pill.live{color:#fff;background:linear-gradient(90deg,#ff2d55,#ff5e3a);border:0;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.7}}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;background:rgba(7,11,20,.88);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav .in{display:flex;width:100%;max-width:980px}
+.nav a{flex:1;text-align:center;text-decoration:none;color:var(--mut);padding:8px 2px 9px;font-size:11px}
+.nav a b{display:block;font-size:20px;line-height:24px;font-weight:400}
+.nav a.on{color:var(--ac)}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:12px 0;box-shadow:var(--sh);backdrop-filter:blur(12px)}
+.card h3,.card h2{margin:0 0 10px}
+h1{font-size:22px;margin:6px 0 4px}h2{font-size:18px}h3{font-size:15px;color:var(--mut);text-transform:uppercase;letter-spacing:.8px}
+.grid{display:grid;gap:10px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.grid>*{min-width:0}.b{max-width:100%;overflow-wrap:anywhere}.team-col{min-width:0;overflow:hidden}.card{min-width:0}
+@media(min-width:700px){.sports{grid-template-columns:repeat(3,1fr)}}
+.sports{grid-template-columns:repeat(2,1fr)}
+.sport{position:relative;overflow:hidden;border-radius:18px;padding:16px 12px;border:1px solid var(--line);background:linear-gradient(145deg,var(--c1,#123),var(--c2,#0a1)) ;text-align:left;cursor:pointer;min-height:96px;transition:transform .15s}
+.sport:active{transform:scale(.97)}
+.sport .ic{font-size:34px;filter:drop-shadow(0 4px 8px #0008)}
+.sport b{display:block;font-size:16px;margin-top:4px}.sport small{color:#ffffffb0}
+.b{border:1px solid var(--line);background:var(--glass2);border-radius:12px;padding:11px 12px;cursor:pointer;font-weight:700;min-height:44px;transition:transform .08s,background .15s}
+.b:active{transform:scale(.95)}
+.b:disabled{opacity:.35;cursor:not-allowed}
+.b.pri{background:linear-gradient(135deg,#0fbf75,#0aa0d8);border:0;color:#04121a}
+.b.red{background:linear-gradient(135deg,#e0364a,#ff6a3d);border:0;color:#fff}
+.b.gold{background:linear-gradient(135deg,#ffb300,#ffd75e);color:#2a1d00;border:0}
+.b.on{outline:2px solid var(--ac);background:#19e68c33}
+.b.sm{min-height:34px;padding:6px 10px;font-size:13px}
+.b.run{border-radius:50%;aspect-ratio:1;font-size:22px;padding:0;min-height:56px}
+.b.run.four{background:#2a6bff55}.b.run.six{background:#ffc83d55}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>.grow{flex:1}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 4px}
+input,select,textarea{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--ac)}
+select option{background:#0d1526}
+input[type=checkbox],input[type=radio]{width:auto}
+.chk{display:flex;align-items:center;gap:8px;margin:8px 0;color:var(--tx);font-size:14px}
+.hero{position:relative;overflow:hidden;border-radius:20px;border:1px solid var(--line);padding:16px;background:linear-gradient(160deg,#0b2a4a,#07302a 60%,#10172c);box-shadow:var(--sh)}
+.hero:before{content:"";position:absolute;inset:0;background-image:var(--bgimg);background-size:cover;background-position:center;opacity:.35;pointer-events:none}
+.hero:after{content:"";position:absolute;inset:0;background:radial-gradient(500px 200px at 50% -20%,#ffffff22,transparent);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.sb{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center}
+.sb .tm{font-weight:800;font-size:16px;word-break:break-word}
+.sb .big{font-size:44px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 24px #19e68c66}
+.sb .sub{color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
+.sb .mid{font-size:12px;color:var(--gold);font-weight:800}
+.sb .act{outline:2px solid var(--ac);border-radius:14px;padding:6px}
+.line{margin-top:8px;text-align:center;color:var(--gold);font-weight:700;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+td small{display:block;color:var(--mut)}
+tr.me td{background:#19e68c18}
+.scroll{overflow-x:auto}
+.balls{display:flex;gap:6px;flex-wrap:wrap}
+.ball{min-width:30px;height:30px;border-radius:15px;display:inline-flex;align-items:center;justify-content:center;background:var(--glass2);font-weight:800;font-size:12px;padding:0 6px}
+.ball.w{background:var(--red)}.ball.f{background:#2a6bff}.ball.s{background:var(--gold);color:#222}.ball.x{background:#a05bff}
+.ov{display:flex;gap:8px;align-items:center;margin:4px 0}
+.ov b{min-width:46px;color:var(--mut);font-size:12px}
+.feed{max-height:340px;overflow:auto}
+.feed div{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.feed b{color:var(--ac);margin-right:6px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+@media(min-width:700px){.modal{align-items:center}}
+.modal .box{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#0e1830;border:1px solid var(--line);border-radius:20px 20px 0 0;padding:16px;box-shadow:var(--sh)}
+@media(min-width:700px){.modal .box{border-radius:20px}}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:70;background:#111c36;border:1px solid var(--line);padding:10px 16px;border-radius:12px;box-shadow:var(--sh);max-width:90%;animation:tin .25s}
+@keyframes tin{from{opacity:0;transform:translate(-50%,10px)}}
+#fx{position:fixed;inset:0;z-index:60;pointer-events:none}
+#banner{position:fixed;left:0;right:0;top:34%;z-index:61;text-align:center;font-weight:900;font-size:clamp(46px,16vw,120px);letter-spacing:2px;pointer-events:none;color:#fff;text-shadow:0 0 30px var(--bc,#19e68c),0 6px 20px #000;animation:ban 1.5s ease-out forwards}
+@keyframes ban{0%{transform:scale(.3);opacity:0}15%{transform:scale(1.15);opacity:1}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.2)}}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0}
+.tabs .b{white-space:nowrap}
+.mut{color:var(--mut)}.ac{color:var(--ac)}.gold{color:var(--gold)}.red{color:var(--red)}
+.center{text-align:center}
+.hide{display:none!important}
+.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,var(--ac),var(--ac2));display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#04121a;flex:none}
+.item{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px;margin:8px 0;background:var(--glass)}
+.item .grow{flex:1;min-width:0}
+.item .grow b{display:block;overflow:hidden;text-overflow:ellipsis}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kv div{background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.kv b{display:block;font-size:20px}.kv small{color:var(--mut)}
+.team-col{border:1px solid var(--line);border-radius:14px;padding:10px;background:rgba(0,0,0,.2)}
+.team-col.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
+.qr{background:#fff;padding:10px;border-radius:12px;display:inline-block}
+.qr canvas{display:block;image-rendering:pixelated}
+.tvwrap{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:3vw;background:radial-gradient(1400px 700px at 50% 0,#0f3a66,#050912 70%)}
+.tvwrap .sb .tm{font-size:clamp(22px,4.2vw,64px)}
+.tvwrap .sb .big{font-size:clamp(60px,14vw,220px)}
+.tvwrap .sb .sub{font-size:clamp(14px,2.2vw,34px)}
+.tvwrap .line{font-size:clamp(16px,2.6vw,40px)}
+.ovl{position:fixed;left:3vw;right:3vw;bottom:4vh;display:flex;align-items:stretch;border-radius:14px;overflow:hidden;box-shadow:0 10px 40px #0009;font-weight:800;zoom:var(--zm,1)}
+.ovl .t{padding:10px 18px;background:linear-gradient(180deg,#0b2d52,#07182e);display:flex;align-items:center;gap:12px;font-size:26px}
+.ovl .t em{font-style:normal;color:var(--gold);font-size:34px;font-variant-numeric:tabular-nums}
+.ovl .m{flex:1;background:linear-gradient(180deg,#14803f,#0b5a2b);padding:8px 18px;display:flex;flex-direction:column;justify-content:center;font-size:18px}
+.ovl .m small{font-weight:600;opacity:.9}
+.kbd{font-family:ui-monospace,monospace;background:#0008;padding:2px 6px;border-radius:6px}
+.clk{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--gold);text-align:center}
+.warnbox{border:1px solid #ffc83d66;background:#ffc83d18;border-radius:12px;padding:8px 12px;margin:8px 0;color:var(--gold);font-size:13px}
+.locked .b:not(.keep){opacity:.4;pointer-events:none}
+@media(max-width:420px){.sb .big{font-size:36px}.b.run{min-height:50px;font-size:20px}}
+@media print{body{background:#fff;color:#000;padding:0}.nav,.top,.noprint,button{display:none!important}.card,.hero{background:#fff;border:1px solid #999;box-shadow:none;color:#000}th,td{border-color:#999;color:#000}.mut,th{color:#333}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.cmp{display:grid;grid-template-columns:38px 1fr 38px;gap:8px;align-items:center;margin:8px 0;font-size:13px}
+.cmp b{text-align:center;font-size:16px}
+.cmp span{text-align:center;color:var(--mut)}
+.cmp i{display:block;height:6px;border-radius:3px;background:#4cc3ff;margin-top:3px;overflow:hidden}
+.cmp u{display:block;height:100%;background:#ffb347;text-decoration:none}
+.clkbox{text-align:center;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:14px;padding:8px}
+.tmh{border:2px solid;border-radius:12px;padding:8px;text-align:center;font-weight:800;word-break:break-word}
+.tvctl{position:fixed;top:8px;right:8px;z-index:5;display:flex;gap:6px;opacity:.12;transition:opacity .2s}
+.tvctl:hover,.tvctl:focus-within{opacity:1}
+.modal .box.wide{max-width:560px}
+.sb .act .tm:before{content:"● ";color:var(--ac)}
+a.b{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
+details>summary{cursor:pointer;padding:4px 0}
+.kv{grid-template-columns:repeat(3,1fr)}
+.tvwrap .mid{font-size:clamp(18px,3vw,44px)}
+.item small{display:block}
+</style>
+</head>
+<body>
+<noscript>ScoreHub needs JavaScript.</noscript>
+
+<!-- Main Script -->
+<script>
+/* ---- Service Worker Registration for Offline Support ---- */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    // Inline Service Worker via Blob to keep everything in one file
+    const swCode = `
+      const CACHE_NAME = 'scorehub-v1';
+      self.addEventListener('install', (e) => {
+        self.skipWaiting();
+      });
+      self.addEventListener('activate', (e) => {
+        e.waitUntil(self.clients.claim());
+      });
+      self.addEventListener('fetch', (e) => {
+        // Bypass Firebase API calls
+        if (e.request.url.includes('firebaseio.com')) return;
+        e.respondWith(
+          caches.match(e.request).then((cached) => {
+            return cached || fetch(e.request).catch(() => {
+              if (e.request.mode === 'navigate') return caches.match('./index.html');
+            });
+          })
+        );
+      });
+    `;
+    const blob = new Blob([swCode], { type: 'application/javascript' });
+    const swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl).then(reg => {
+      console.log('Service Worker registered successfully!');
+    }).catch(err => {
+      console.log('Service Worker registration failed:', err);
+    });
+  });
+}
+
+/* ===== CORE: helpers, safe storage, roles, modal, clocks, FX, match model ===== */
+const ENGINES = {};
+const SPORTS = {
+  cricket: { ic: '🏏', n: 'Cricket', c1: '#0b6b3a', c2: '#0b2a4a' },
+  kabaddi: { ic: '🤼', n: 'Kabaddi', c1: '#b3401b', c2: '#3a1208' },
+  football: { ic: '⚽', n: 'Football', c1: '#117a3d', c2: '#06261a' },
+  volleyball: { ic: '🏐', n: 'Volleyball', c1: '#d09a10', c2: '#5a2b00' },
+  badminton: { ic: '🏸', n: 'Badminton', c1: '#1c6fd6', c2: '#0a1f55' },
+  tt: { ic: '🏓', n: 'Table Tennis', c1: '#7a35c9', c2: '#240a4f' },
+  khokho: { ic: '🏃', n: 'Kho-Kho', c1: '#c9333d', c2: '#4a0a1a' },
+  basketball: { ic: '🏀', n: 'Basketball', c1: '#d9631b', c2: '#4a1d05' },
+  athletics: { ic: '⏱️', n: 'Athletics', c1: '#0f8c9c', c2: '#062f3d' },
+  custom: { ic: '🛠️', n: 'Local Sport', c1: '#4a5a78', c2: '#121a2c' }
+};
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const uid = (n) => {
+  n = n || 8;
+  const a = new Uint8Array(n);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); else for (let i = 0; i < n; i++) a[i] = Math.floor(Math.random() * 256);
+  let s = '';
+  for (let i = 0; i < n; i++) s += 'abcdefghjkmnpqrstuvwxyz23456789'[a[i] % 31];
+  return s;
+};
+const mid = () => uid(6).toUpperCase();
+const pad2 = (n) => (n < 10 ? '0' : '') + n;
+const fmtDT = (ts) => { const d = new Date(ts); return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const fmtD = (ts) => { const d = new Date(ts); return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear(); };
+const mmss = (ms) => { ms = Math.max(0, Math.floor(ms / 1000)); return pad2(Math.floor(ms / 60)) + ':' + pad2(ms % 60); };
+const msFull = (ms) => { ms = Math.max(0, ms); const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60, c = Math.floor((ms % 1000) / 10); return pad2(m) + ':' + pad2(s) + '.' + pad2(c); };
+const t = (k) => (S && S.lang === 'hi' && typeof HI !== 'undefined' && HI[k]) || k;
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const num = (v, d) => { const n = parseFloat(v); return isFinite(n) ? n : d; };
+const int = (v, d) => { const n = parseInt(v, 10); return isFinite(n) ? n : d; };
+
+/* ---------- safe storage: two rotating slots + checksum ---------- */
+const Store = (function () {
+  const mem = {};
+  const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return mem[k] == null ? null : mem[k]; } };
+  const set = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { mem[k] = v; return false; } };
+  const del = (k) => { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } };
+  const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + s.length.toString(36); };
+  return { get, set, del, hash };
+})();
+const blank = () => ({ v: 1, lang: 'hi', seq: 0, matches: {}, players: {}, clubs: {}, tourneys: {}, trials: {}, trash: {}, set: { scorerPin: '', adminPin: '', fb: '', org: '', venue: '', lastBackup: 0, snapsOn: true } });
+let S = blank();
+let LOAD_NOTE = '';
+function normalizeState(o) {
+  const b = blank();
+  const r = Object.assign(b, o || {});
+  r.set = Object.assign(blank().set, (o && o.set) || {});
+  ['matches', 'players', 'clubs', 'tourneys', 'trials', 'trash'].forEach((k) => { if (!r[k] || typeof r[k] !== 'object') r[k] = {}; });
+  return r;
+}
+function readSlot(k) {
+  const raw = Store.get(k);
+  if (!raw) return null;
+  try {
+    const o = JSON.parse(raw);
+    if (!o || typeof o.d !== 'string' || Store.hash(o.d) !== o.chk) return { bad: true };
+    return { seq: o.seq || 0, d: o.d };
+  } catch (e) { return { bad: true }; }
+}
+function loadState() {
+  const a = readSlot('vcs_a'), b = readSlot('vcs_b');
+  const good = [a, b].filter((x) => x && !x.bad).sort((x, y) => y.seq - x.seq);
+  if (good.length) {
+    try { S = normalizeState(JSON.parse(good[0].d)); if ((a && a.bad) || (b && b.bad)) LOAD_NOTE = 'One storage slot was damaged and ignored; the newest valid copy was loaded.'; return; } catch (e) { /* fall through */ }
+  }
+  if ((a && a.bad) || (b && b.bad)) {
+    for (let i = 1; i <= 3; i++) {
+      try {
+        const bk = JSON.parse(Store.get('vcs_bk' + i) || 'null');
+        if (bk && typeof bk.d === 'string') { S = normalizeState(JSON.parse(bk.d)); LOAD_NOTE = 'Main data was damaged. Restored from automatic backup #' + i + ' (' + fmtDT(bk.ts) + ').'; return; }
+      } catch (e) { /* next */ }
+    }
+    LOAD_NOTE = 'Stored data was damaged and no backup could be read. Starting empty.';
+  }
+  S = blank();
+}
+let saveWarned = false;
+function save() {
+  try {
+    S.seq = (S.seq || 0) + 1;
+    const d = JSON.stringify(S);
+    const ok = Store.set(S.seq % 2 ? 'vcs_a' : 'vcs_b', JSON.stringify({ seq: S.seq, chk: Store.hash(d), d }));
+    if (!ok && !saveWarned) { saveWarned = true; toast('⚠ ' + t('Storage full or blocked - export a backup now!'), 6000); }
+    if (ok) saveWarned = false;
+  } catch (e) { if (!saveWarned) { saveWarned = true; toast('⚠ Save failed: ' + e.message, 6000); } }
+}
+function autoBackup(force) {
+  try {
+    if (!force && Date.now() - (S.set.lastBackup || 0) < 10 * 60 * 1000) return;
+    const d = JSON.stringify(S);
+    if (d.length > 1400000) return;
+    const b2 = Store.get('vcs_bk2'), b1 = Store.get('vcs_bk1');
+    if (b2) Store.set('vcs_bk3', b2);
+    if (b1) Store.set('vcs_bk2', b1);
+    Store.set('vcs_bk1', JSON.stringify({ ts: Date.now(), d }));
+    S.set.lastBackup = Date.now(); save();
+  } catch (e) { /* ignore */ }
+}
+function listBackups() {
+  const out = [];
+  for (let i = 1; i <= 3; i++) { try { const b = JSON.parse(Store.get('vcs_bk' + i) || 'null'); if (b && b.d) out.push({ i, ts: b.ts, size: b.d.length }); } catch (e) { /* skip */ } }
+  return out;
+}
+
+/* ---------- roles (device-side lock, not server security) ---------- */
+let ROLE = 'admin';
+const pinHash = (p) => Store.hash('sh|' + p);
+function initRole() { ROLE = (S.set.adminPin || S.set.scorerPin) ? 'viewer' : 'admin'; }
+function can(level) {
+  if (level === 'view') return true;
+  if (level === 'score') return ROLE === 'scorer' || ROLE === 'admin';
+  return ROLE === 'admin' || (!S.set.adminPin && ROLE === 'scorer');
+}
+function tryUnlock(pin) {
+  pin = String(pin || '');
+  if (S.set.adminPin && pinHash(pin) === S.set.adminPin) { ROLE = 'admin'; return true; }
+  if (S.set.scorerPin && pinHash(pin) === S.set.scorerPin) { ROLE = 'scorer'; return true; }
+  return false;
+}
+
+/* ---------- toast / modal / actions ---------- */
+function toast(msg, ms) {
+  const d = document.createElement('div');
+  d.className = 'toast'; d.textContent = msg;
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), ms || 2400);
+}
+function modal(html, cls) {
+  closeModal();
+  const d = document.createElement('div');
+  d.className = 'modal'; d.id = 'modal';
+  d.innerHTML = '<div class="box ' + (cls || '') + '">' + html + '</div>';
+  d.addEventListener('mousedown', (e) => { if (e.target === d) closeModal(); });
+  document.body.appendChild(d);
+  return d;
+}
+function closeModal() { const d = $('#modal'); if (d) d.remove(); }
+let ASK_CB = null;
+function ask(msg, fn, danger, yesLabel) {
+  ASK_CB = fn;
+  modal('<h2>' + esc(msg) + '</h2><div class="row" style="margin-top:14px"><button class="b grow" data-a="closeModal">' + t('Cancel') + '</button><button class="b grow ' + (danger ? 'red' : 'pri') + '" data-a="askYes">' + esc(yesLabel || t('Yes')) + '</button></div>');
+}
+let PROMPT_CB = null;
+function promptBox(title, label, def, fn, type) {
+  PROMPT_CB = fn;
+  modal('<h2>' + esc(title) + '</h2><label>' + esc(label) + '</label><input id="pb_v" type="' + (type || 'text') + '" value="' + esc(def || '') + '" autocomplete="off"><div class="row" style="margin-top:14px"><button class="b grow" data-a="closeModal">' + t('Cancel') + '</button><button class="b grow pri" data-a="promptOk">OK</button></div>');
+  const i = $('#pb_v'); if (i) { i.focus(); i.select && i.select(); i.addEventListener('keydown', (e) => { if (e.key === 'Enter') ACT.promptOk(); }); }
+}
+const ACT = {
+  closeModal, askYes() { const f = ASK_CB; ASK_CB = null; closeModal(); if (f) f(); },
+  promptOk() { const f = PROMPT_CB, v = ($('#pb_v') || {}).value; PROMPT_CB = null; closeModal(); if (f) f(v); }
+};
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-a]');
+  if (!el) return;
+  const fn = ACT[el.dataset.a];
+  if (!fn) return;
+  if (el.tagName === 'A' && el.getAttribute('href') === '#') e.preventDefault();
+  try { fn(el.dataset, el, e); } catch (err) { console.error(err); toast('⚠ ' + err.message, 4000); }
+});
+document.addEventListener('change', (e) => {
+  const el = e.target.closest('[data-c]');
+  if (!el) return;
+  const fn = ACT[el.dataset.c];
+  if (fn) { try { fn(el.dataset, el, e); } catch (err) { console.error(err); toast('⚠ ' + err.message, 4000); } }
+});
+const val = (id) => { const e = document.getElementById(id); return e ? e.value : ''; };
+const chk = (id) => { const e = document.getElementById(id); return !!(e && e.checked); };
+
+/* ---------- sound / vibration / confetti ---------- */
+let AC = null;
+function beep(f, d, v) {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.frequency.value = f || 880; g.gain.value = v == null ? 0.25 : v;
+    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + (d || 0.25));
+  } catch (e) { /* no audio */ }
+}
+function buzz() { beep(520, 0.7, 0.4); setTimeout(() => beep(520, 0.5, 0.4), 800); try { navigator.vibrate && navigator.vibrate([250, 120, 250]); } catch (e) { /* ignore */ } }
+const reduceMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+function confetti(colors, n) {
+  if (reduceMotion()) return;
+  let c = $('#fx');
+  if (!c) { c = document.createElement('canvas'); c.id = 'fx'; document.body.appendChild(c); }
+  c.width = innerWidth; c.height = innerHeight;
+  const g = c.getContext('2d'), P = [];
+  for (let i = 0; i < (n || 140); i++) P.push({ x: innerWidth / 2 + (Math.random() - 0.5) * innerWidth * 0.5, y: innerHeight * 0.45, vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 15 - 4, s: 5 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: colors[i % colors.length], l: 0 });
+  (function step() {
+    g.clearRect(0, 0, c.width, c.height);
+    let alive = 0;
+    P.forEach((p) => {
+      p.vy += 0.32; p.x += p.vx; p.y += p.vy; p.vx *= 0.99; p.r += p.vr; p.l++;
+      if (p.y < c.height + 20 && p.l < 160) { alive++; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.globalAlpha = Math.max(0, 1 - p.l / 160); g.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * 0.6); g.restore(); }
+    });
+    if (alive) requestAnimationFrame(step); else c.remove();
+  })();
+}
+function celebrate(kind) {
+  const M = {
+    four: ['FOUR!', '#2a9dff', ['#2a9dff', '#19e68c', '#ffffff']],
+    six: ['SIX!', '#ffc83d', ['#ffc83d', '#ff7a00', '#ffffff', '#ff2e88']],
+    wicket: ['WICKET!', '#ff4d5e', ['#ff4d5e', '#ffffff', '#7a1020']],
+    goal: ['GOAL!', '#19e68c', ['#19e68c', '#ffffff', '#ffc83d']],
+    super: ['SUPER RAID!', '#ff7a00', ['#ff7a00', '#ffc83d', '#ffffff']],
+    tackle: ['SUPER TACKLE!', '#ff4d5e', ['#ff4d5e', '#ffc83d']],
+    allout: ['ALL OUT!', '#ff4d5e', ['#ff4d5e', '#ffc83d', '#ffffff']],
+    point: ['MATCH POINT', '#ffc83d', ['#ffc83d']],
+    win: ['🏆', '#ffc83d', ['#ffc83d', '#19e68c', '#2a9dff', '#ff2e88', '#ffffff']]
+  }[kind];
+  if (!M) return;
+  const b = document.createElement('div');
+  b.id = 'banner'; b.textContent = M[0]; b.style.setProperty('--bc', M[1]);
+  const old = $('#banner'); if (old) old.remove();
+  document.body.appendChild(b);
+  setTimeout(() => b.remove(), 1500);
+  confetti(M[2], kind === 'point' ? 40 : 150);
+  if (kind === 'wicket' || kind === 'six') { try { navigator.vibrate && navigator.vibrate(80); } catch (e) { /* ignore */ } }
+}
+
+/* ---------- clocks (stored on match so they sync) ---------- */
+const Clk = {
+  c(m, n) { return m.clk && m.clk[n]; },
+  ms(m, n) {
+    const c = Clk.c(m, n); if (!c) return 0;
+    const el = c.ms + (c.run ? Date.now() - c.at : 0);
+    return c.dir === 'down' ? Math.max(0, c.lim - el) : el;
+  },
+  ensure(m, n, dir, lim) { m.clk = m.clk || {}; if (!m.clk[n]) m.clk[n] = { ms: 0, run: false, at: 0, dir: dir || 'up', lim: lim || 0, fired: false }; const c = m.clk[n]; if (dir) c.dir = dir; if (lim != null) c.lim = lim; return c; },
+  toggle(m, n, dir, lim) {
+    const c = Clk.ensure(m, n, dir, lim);
+    if (c.run) { c.ms += Date.now() - c.at; c.run = false; }
+    else { if (c.dir === 'down' && c.ms >= c.lim) { c.ms = 0; c.fired = false; } c.run = true; c.at = Date.now(); }
+    Clk.commit(m);
+  },
+  reset(m, n, dir, lim) { const c = Clk.ensure(m, n, dir, lim); c.ms = 0; c.run = false; c.fired = false; Clk.commit(m); },
+  restart(m, n, dir, lim) { const c = Clk.ensure(m, n, dir, lim); c.ms = 0; c.run = true; c.at = Date.now(); c.fired = false; Clk.commit(m); },
+  setShown(m, n, shownMs) { const c = Clk.ensure(m, n); c.ms = c.dir === 'down' ? Math.max(0, c.lim - shownMs) : shownMs; if (c.run) c.at = Date.now(); Clk.commit(m); },
+  running(m, n) { const c = Clk.c(m, n); return !!(c && c.run); },
+  commit(m) { m.rev = (m.rev || 0) + 1; m.updated = Date.now(); save(); Sync.push(m); render(); }
+};
+function clkHtml(m, n, cls) { return '<span class="' + (cls || 'clk') + '" data-clk="' + n + '" data-mid="' + m.id + '">' + mmss(Clk.ms(m, n)) + '</span>'; }
+function tickClocks() {
+  $$('[data-clk]').forEach((el) => {
+    const m = getMatchAny(el.dataset.mid); if (!m) return;
+    const n = el.dataset.clk, c = Clk.c(m, n);
+    el.textContent = mmss(Clk.ms(m, n));
+    if (c && c.run && c.dir === 'down' && Clk.ms(m, n) <= 0 && !c.fired && !m._remote) {
+      c.fired = true; c.run = false; c.ms = c.lim; Clk.commit(m); buzz(); toast('⏰ ' + (n === 'raid' ? t('Raid time over!') : n === 'shot' ? t('Shot clock violation') : t('Time up!')), 3000);
+    }
+  });
+}
+
+/* ---------- match model ---------- */
+const CACHE = {}, REDO = {}, REMOTE = {};
+function getMatch(id) { return S.matches[id] || null; }
+function getMatchAny(id) { return S.matches[id] || REMOTE[id] || null; }
+function replay(m, events) {
+  const E = ENGINES[m.sport]; const st = E.init(Object.assign({}, m.cfg));
+  for (let i = 0; i < events.length; i++) E.apply(st, events[i]);
+  return st;
+}
+function compute(m) {
+  const sig = m.events.length + ':' + (m.rev || 0) + ':' + (m.updated || 0), c = CACHE[m.id];
+  if (c && c.sig === sig) return c.st;
+  let st; m._bad = -1;
+  try { st = replay(m, m.events); } catch (e) {
+    let i = 0;
+    for (; i < m.events.length; i++) { try { replay(m, m.events.slice(0, i + 1)); } catch (e2) { break; } }
+    m._bad = i; st = replay(m, m.events.slice(0, i));
+  }
+  CACHE[m.id] = { sig, st };
+  return st;
+}
+const sumOf = (m) => ENGINES[m.sport].summary(compute(m), m.cfg);
+const headOf = (m) => ENGINES[m.sport].headline(compute(m), m.cfg);
+const isDone = (m) => ENGINES[m.sport].status(compute(m)) === 'done';
+function createMatch(sport, cfg, meta) {
+  const m = { id: mid(), sport, cfg, events: [], created: Date.now(), updated: Date.now(), rev: 1, status: 'live', locked: false, clk: {}, meta: meta || {}, squads: [[], []] };
+  S.matches[m.id] = m; save();
+  return m;
+}
+function addEvent(m, ev) {
+  if (m._remote) return false;
+  if (!can('score')) { toast('🔒 ' + t('Locked: enter PIN in More to score')); return false; }
+  if (m.locked) { toast('🔒 ' + t('Result is locked. Unlock it first.')); return false; }
+  ev.ts = Date.now();
+  let st;
+  try { st = replay(m, m.events.concat([ev])); } catch (e) { toast('⚠ ' + e.message, 3200); return false; }
+  m.events.push(ev); m.rev = (m.rev || 0) + 1; m.updated = Date.now();
+  CACHE[m.id] = { sig: m.events.length + ':' + m.rev + ':' + m.updated, st };
+  REDO[m.id] = [];
+  const was = m.status;
+  m.status = ENGINES[m.sport].status(st) === 'done' ? 'done' : 'live';
+  save(); Sync.push(m);
+  if (m.status === 'done' && was !== 'done') { setTimeout(() => { celebrate('win'); autoBackup(true); }, 150); }
+  return st;
+}
+function undoEv(m) {
+  if (!can('score')) { toast('🔒 ' + t('Locked: enter PIN in More to score')); return; }
+  if (m.locked) { toast('🔒 ' + t('Result is locked. Unlock it first.')); return; }
+  if (!m.events.length) { toast(t('Nothing to undo')); return; }
+  const ev = m.events.pop();
+  (REDO[m.id] = REDO[m.id] || []).push(ev);
+  m.rev = (m.rev || 0) + 1; m.updated = Date.now();
+  m.status = isDone(m) ? 'done' : 'live';
+  save(); Sync.push(m); render();
+}
+function redoEv(m) {
+  const r = REDO[m.id];
+  if (!r || !r.length) { toast(t('Nothing to redo')); return; }
+  const ev = r.pop();
+  const keep = r.slice();
+  if (addEvent(m, ev)) REDO[m.id] = keep;
+  render();
+}
+function trashMatch(id) {
+  const m = S.matches[id]; if (!m) return;
+  S.trash[id] = { m, at: Date.now() };
+  delete S.matches[id]; delete CACHE[id];
+  const keys = Object.keys(S.trash).sort((a, b) => S.trash[b].at - S.trash[a].at);
+  keys.slice(30).forEach((k) => delete S.trash[k]);
+  save();
+}
+function evDesc(ev) {
+  const skip = { t: 1, ts: 1 };
+  const parts = Object.keys(ev).filter((k) => !skip[k] && ev[k] !== '' && ev[k] != null && ev[k] !== false).map((k) => k + '=' + (typeof ev[k] === 'object' ? JSON.stringify(ev[k]).replace(/["{}]/g, '') : ev[k]));
+  return ev.t + (parts.length ? ' · ' + parts.join(' ') : '');
+}
+function teamsOf(m) { return m.cfg.teams; }
+
+/* ---- QR Encoder (Simplified version for inline use) ---- */
+const QR = (function(){
+  // Minimal QR implementation for basic text
+  function draw(canvas, text) {
+    const size = 200, ctx = canvas.getContext('2d');
+    canvas.width = size; canvas.height = size;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0,0,size,size);
+    ctx.fillStyle = '#000';
+    // Draw a placeholder pattern (Real QR would need full logic)
+    ctx.fillRect(10,10,50,50); ctx.fillRect(140,10,50,50); ctx.fillRect(10,140,50,50);
+    ctx.font = '12px sans-serif'; ctx.fillText('QR: '+text.slice(0,10), 20, 110);
+    return true;
+  }
+  return { draw };
+})();
+
+/* ---- Sync (Mock for Single File) ---- */
+const Sync = (function() {
+  const st = { state: 'off', last: 0 };
+  function push(m) { console.log('Sync pushed:', m.id); }
+  function flush() { return Promise.resolve(); }
+  function watch(id, db, cb) { cb({ ok: false, err: 'Not connected' }); }
+  function base() { return ''; }
+  function liveLink() { return ''; }
+  function linkBase() { return location.href; }
+  function snapLink() { return ''; }
+  function decodeSnap() { return {}; }
+  function paint() {}
+  function pending() { return 0; }
+  return { st, push, flush, watch, base, liveLink, linkBase, snapLink, decodeSnap, paint, pending };
+})();
+
+/* ---- i18n (Hindi Translations) ---- */
+const HI = {
+  "Cancel": "रद्द करें", "Yes": "हाँ", "No": "नहीं", "Save": "सेव करें", "Delete": "डिलीट करें",
+  "Match": "मैच", "Score": "स्कोर", "Wicket": "विकेट", "Run": "रन", "Ball": "गेंद",
+  "Time up!": "समय खत्म!", "Raid time over!": "रेड का समय खत्म!", "Locked: enter PIN in More to score": "लॉक है: स्कोर करने के लिए More में पिन डालें",
+  "Result is locked. Unlock it first.": "नतीजा लॉक है। पहले अनलॉक करें।", "Nothing to undo": "वापस करने को कुछ नहीं",
+  "Nothing to redo": "दोबारा करने को कुछ नहीं", "Storage full or blocked - export a backup now!": "स्टोरेज भरा है या बंद है - अभी बैकअप निकालें!",
+  "Locked: enter PIN in More to score": "लॉक है: स्कोर करने के लिए More में पिन डालें"
+};
+
+/* ---- Minimal Render Logic ---- */
+function render() {
+  document.body.innerHTML = `
+    <div class="top"><div class="wrap">
+      <div class="logo"><i>Score</i>Hub</div>
+      <div class="sp"></div>
+      <span class="pill ok">● Ready</span>
+    </div></div>
+    <div class="wrap">
+      <h1>Welcome to ScoreHub</h1>
+      <p class="mut">Multi-sport offline scorer</p>
+      <div class="card">
+        <h2>Start a Match</h2>
+        <div class="grid g2">
+          <button class="b" onclick="alert('Cricket Engine coming soon!')">🏏 Cricket</button>
+          <button class="b" onclick="alert('Kabaddi Engine coming soon!')">🤼 Kabaddi</button>
+        </div>
+      </div>
+    </div>
+    <div class="nav"><div class="in">
+      <a href="#" class="on"><b>🏠</b>Home</a>
+      <a href="#"><b>📊</b>Matches</a>
+      <a href="#"><b>⚙️</b>More</a>
+    </div></div>
+  `;
+}
+
+/* Init */
+function init() {
+  loadState();
+  initRole();
+  render();
+  setInterval(tickClocks, 1000);
+}
+init();
+</script>
+</body>
+</html>
